@@ -444,6 +444,8 @@ const MISS = {
     ['Closed stance (Instructor: check this FIRST)','Lay a club across the tips of both shoes. Does the club point RIGHT of the target?','Slide your right foot straight out, not back. Feet, hips and shoulders parallel to the target line.'],
     ['Grip too tight (Instructor)','Are your hands and forearms tense when you stand over the ball?','Light grip: 4 out of 10. Keep the 2 knuckles, just hold it softer.'],
     ['Your body stops turning, so your hands roll the clubface closed (turned left) (Instructor)','At the finish, is your chest short of the target and your right heel still down?','Think "chest faces the target." Keep turning past the ball, right heel up, and hold the finish for 3 seconds. Taking the club back slower and not too high (Instructor) makes this easier.'],
+['Club swings around behind you at the start (Instructor)','In the first foot of the swing, does the clubhead swing around behind you?','Slide the clubhead low and straight back, away from the ball, for the first foot.'],
+    ['Staying on your right foot','At the finish, is most of your weight still on your right foot?','As you start down, push into your LEFT foot first, then turn. Practice: Pivot Drill.'],
     ['Grip turned too strong','Standing over the ball, do you see 3 or more knuckles on your left hand?','Back to 2 knuckles (Instructor confirmed). The "V"s of both hands point at your right shoulder.'],
     ['Aiming right to "allow" for the hook','Are the clubface or your shoulders pointing right of the target?','Aim the clubface at your spot first, then set feet, hips and shoulders parallel to it.'],
     ['Hitting it toward the toe','Where is the mark on the face? (Foot spray or a dry-erase marker shows it)','A hit near the far tip of the club head can curve it left. Check your distance from the ball (1.5 to 2 fists) and hit the center of the clubface before changing anything else.']
@@ -544,6 +546,8 @@ const MISS_IRON = {
   causes:[
    ['Grip','Curves LEFT: 3 or more knuckles showing? Curves RIGHT: 1 or none?','About 2 knuckles, the "V"s pointing at your right shoulder. Light grip.'],
    ['Body turn','Curves LEFT: your body stops turning and your hands roll the clubface left. Curves RIGHT: your shoulders swing across the ball from outside to inside.','Keep turning your chest past the ball until it faces the target. Start down with the lower body.'],
+   ['Curves LEFT: club swings around behind you at the start (Instructor)','In the first foot of the swing, does the clubhead swing around behind you?','Slide the clubhead low and straight back for the first foot.'],
+   ['Curves LEFT: staying on your right foot','At the finish, is most of your weight still on your right foot?','Push into your LEFT foot first as you start down. Practice: Pivot Drill.'],
    ['Aiming to allow for the curve','Are you aiming right or left on purpose?','Aim at the target. Aiming off makes the curve worse.']
   ],
   sim:['Club Path and Face Angle: if the face points LEFT of the path, it curves left; RIGHT of the path, it curves right.','Path well right (in-to-out) or well left (out-to-in) points to the body turn; path near zero points to the grip.']
@@ -627,6 +631,7 @@ const MISS_HYBRID = {
    ['Aiming right or closed stance','Club across the tips of both shoes: does the club point right of the target?','Feet, hips and shoulders parallel to the target line.'],
    ['Grip too strong','3 or more knuckles showing?','About 2 knuckles, light grip.'],
    ['Body stops turning, hands roll the clubface left','Chest short of the target at the finish?','Swing it like an iron. Turn your chest to face the target.'],
+   ['Staying on your right foot','At the finish, is most of your weight still on your right foot?','Push into your LEFT foot first as you start down. Practice: Pivot Drill.'],
    ['Toe strike','Mark toward the toe?','Check distance from the ball; center the strike.']
   ],
   sim:['Club Path well right with the face closed to it: stance or body turn. Path near zero, face closed: grip.']
@@ -1841,6 +1846,7 @@ function fxView(k,id){
   el(`<div class="pick" style="background:var(--warn)"><div style="font-size:17px;font-weight:800">${CLUBS[k].name}</div><div style="font-size:20px;font-weight:900;margin-top:4px">${fxLabel(it)}</div></div>
    <div class="tip" style="font-size:20px"><b>Try this next:</b><span class="fxtip" style="display:block">${it.fix}</span></div>
    ${w?`<div class="grid one">${btn('🔍 Why is this happening?',w,'gold','Causes, checks and fixes')}</div>`:''}
+   ${id==='hook'?`<div class="grid one">${btn('⬅️ Fix My Hook','hookfix','gold','Checks in order + half swing drill')}</div>`:''}
    ${(/^(iron|wedge)$/.test(FXGROUP(k))&&/^(fat|thin)$/.test(id))?`<div class="tip"><b>Grass dug up BEHIND the ball?</b> Your weight stayed right.</div><div class="grid one">${btn('⬇️ Hit Down drills','hitdown','gold','Step drill · towel drill · eye spot')}</div>`:''}
    ${setupChecks(k,id)}
    <div class="warn"><b>Change ONE thing at a time.</b> Fix only a miss that REPEATS.</div>
@@ -1856,9 +1862,96 @@ function fxsView(k,i){
 function fxTable(k){
   return `<table>${NEWFIX[FXGROUP(k)].map(it=>`<tr onclick="go('fx-${k}-${it.id}')" style="cursor:pointer"><td>${it.side?(it.side==='R'?'➡️ Right: ':'⬅️ Left: '):''}${fxLabel(it)} <span style="display:block;font-size:15px;color:#0b3d91;font-weight:900;margin-top:4px">▸ Tap</span></td><td>${it.fix}</td></tr>`).join('')}</table>`;
 }
+
+function pivotView(){
+  const li=(n,t)=>`<li onclick="this.classList.toggle('done')"><b class="n">${n}</b><span>${t}</span></li>`;
+  const W=[['Drill (stage 1)',90],['Drill (stage 2)',70],['On the course',70]];
+  const pic=`<svg style="width:100%;max-width:440px;height:auto;display:block;margin:0 auto" viewBox="0 0 380 200" role="img" aria-label="Weight on the left foot">
+    <text x="10" y="18" font-size="17" font-weight="800" fill="#000">Weight on your LEFT foot (green):</text>
+    ${W.map((w,i)=>{const x=10+i*124,L=w[1],R=100-w[1];return `<text x="${x+52}" y="44" font-size="14" font-weight="800" text-anchor="middle" fill="#000">${w[0]}</text>
+      <rect x="${x+14}" y="${160-L}" width="36" height="${L}" fill="#0b5d1e"/><rect x="${x+54}" y="${160-R}" width="36" height="${R}" fill="#B4B2A9"/>
+      <text x="${x+32}" y="${155-L}" font-size="14" font-weight="900" text-anchor="middle" fill="#0b5d1e">${L}</text><text x="${x+72}" y="${155-R}" font-size="14" font-weight="900" text-anchor="middle" fill="#555">${R}</text>
+      <text x="${x+32}" y="180" font-size="13" font-weight="800" text-anchor="middle" fill="#0b5d1e">LEFT</text><text x="${x+72}" y="180" font-size="13" font-weight="800" text-anchor="middle" fill="#555">RIGHT</text>`;}).join('')}
+    <line x1="8" y1="160" x2="372" y2="160" stroke="#000" stroke-width="2"/></svg>`;
+  el(`<h1>🔄 Pivot Drill</h1><p class="sub">Danny Maude · irons and wedges · not the Driver</p>
+   <div class="tip" style="font-size:20px;text-align:center"><b>On the course, think:</b><br>“Weight left, head still, hold the finish.”</div>
+   <h2>1. Before every shot on the course</h2>
+   <ul class="check">
+    ${li(1,'Set about 70% of your weight on your LEFT foot. Do not go back to 50/50.')}
+    ${li(2,'Keep your head still, in the middle of your stance, tilted slightly down.')}
+    ${li(3,'Make ONE practice swing as the drill: stop at waist height, arms out in front, and hold it for 1 second.')}
+    ${li(4,'Step in and hit. Do not talk yourself through it. Hold your finish.')}
+   </ul>
+   <div style="border:3px solid var(--green);border-radius:14px;padding:8px;margin:10px 0;background:#fff">${pic}</div>
+   <h2>2. The drill swing (practice only)</h2>
+   <ul class="check">
+    ${li(1,'Push your hips toward the target until your belt buckle is over your left heel. That is about 90% of your weight on your left foot.')}
+    ${li(2,'Keep your head still in the middle. Do not let it slide with your hips.')}
+    ${li(3,'Set your hands slightly ahead of the ball, toward the target.')}
+    ${li(4,'Turn your chest and hips around your spine. Do not swing with your arms.')}
+    ${li(5,'As you hit, drop your right ear toward the ground, like pouring water out of it. Keep your eyes angled down.')}
+    ${li(6,'Tuck your hips under you as you come through, like tightening your belt.')}
+    ${li(7,'Stop at waist height, arms out in front, soft but nearly straight. Hold for 1 second.')}
+   </ul>
+   <div class="tip"><b>Why it works</b><br>When your body keeps turning, your arms stay nearly straight. When your body stops, your arms buckle.</div>
+   <h2>3. Practice plan</h2>
+   <ul class="check">
+    ${li(1,'Stage 1: about 90% of your weight on your left foot, easy speed.')}
+    ${li(2,'Stage 2: about 70% on your left foot.')}
+    ${li(3,'Add speed a little at a time, into the same waist-high finish.')}
+    ${li(4,'Target: the patch of grass the club takes starts about 4 inches PAST the ball.')}
+    ${li(5,'Expect a little less distance at first. No more fat shots is the win.')}
+   </ul>
+   <div class="warn"><b>Change ONE thing at a time.</b> This drill fixes hitting the ground first and arms bending at impact.</div>`);
+}
+function hookView(){
+  const li=(n,t)=>`<li onclick="this.classList.toggle('done')"><b class="n">${n}</b><span>${t}</span></li>`;
+  const box=x=>`<div style="border:3px solid var(--green);border-radius:14px;padding:8px;margin:10px 0;background:#fff">${x}</div>`;
+  const why=`<svg style="width:100%;max-width:440px;height:auto;display:block;margin:0 auto" viewBox="0 0 380 230" role="img" aria-label="Why the ball curves left">
+    <text x="10" y="20" font-size="17" font-weight="800" fill="#000">Looking down from above:</text>
+    <text x="190" y="46" font-size="15" font-weight="800" text-anchor="middle" fill="#444">▲ Target</text>
+    <line x1="190" y1="210" x2="190" y2="56" stroke="#B4B2A9" stroke-width="2" stroke-dasharray="6 5"/>
+    <path d="M190 200 Q205 120 120 64" fill="none" stroke="#9b1c1c" stroke-width="4"/>
+    <text x="12" y="120" font-size="15" font-weight="900" fill="#9b1c1c">Ball curves LEFT</text>
+    <line x1="190" y1="200" x2="245" y2="120" stroke="#0b3d91" stroke-width="4" marker-end="url(#ah)"/>
+    <text x="252" y="128" font-size="15" font-weight="900" fill="#0b3d91">Club swings</text><text x="252" y="146" font-size="15" font-weight="900" fill="#0b3d91">RIGHT</text>
+    <line x1="160" y1="186" x2="214" y2="214" stroke="#000" stroke-width="7"/>
+    <text x="222" y="214" font-size="15" font-weight="900" fill="#000">Clubface points LEFT</text>
+    <defs><marker id="ah" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0b3d91"/></marker></defs></svg>`;
+  const toe=`<svg style="width:100%;max-width:440px;height:auto;display:block;margin:0 auto" viewBox="0 0 380 170" role="img" aria-label="Half swing and hold check">
+    <text x="10" y="20" font-size="17" font-weight="800" fill="#000">Hands at hip height after the hit:</text>
+    <g><line x1="95" y1="140" x2="95" y2="60" stroke="#555" stroke-width="4"/><rect x="80" y="40" width="30" height="24" rx="5" fill="#0b5d1e"/>
+    <text x="95" y="162" font-size="15" font-weight="900" text-anchor="middle" fill="#0b5d1e">✓ Tip points UP</text></g>
+    <g><line x1="285" y1="140" x2="285" y2="60" stroke="#555" stroke-width="4"/><rect x="265" y="62" width="24" height="30" rx="5" fill="#9b1c1c" transform="rotate(70 285 75)"/>
+    <text x="285" y="162" font-size="15" font-weight="900" text-anchor="middle" fill="#9b1c1c">✗ Tip points DOWN</text>
+    <text x="285" y="40" font-size="13" font-weight="800" text-anchor="middle" fill="#9b1c1c">Hands rolled it left</text></g></svg>`;
+  el(`<h1>⬅️ Fix My Hook</h1><p class="sub">Ball curves LEFT · Driver, woods, hybrid and irons</p>
+   <div class="tip" style="font-size:19px"><b>What causes it:</b> the club swings out to the RIGHT while the clubface points LEFT. That spins the ball left.</div>
+   ${box(why)}
+   <div class="tip"><b>Simulator, Dec 17 (7 Iron):</b> the club swung 4.5° right, and the clubface pointed 4.9° left.</div>
+   <h2>1. Check in this order, ONE at a time</h2>
+   <ul class="check">
+    ${li(1,'Stance (Instructor): lay a club across the tips of your shoes. It must point at the target, not to the right. Slide your right foot straight out, not back.')}
+    ${li(2,'Grip (Instructor): light, 4 out of 10. 2 knuckles showing on your left hand.')}
+    ${li(3,'Start the club straight back (Instructor): for the first foot, slide the clubhead low along the ground, straight away from the ball. Do not let it swing around behind you.')}
+    ${li(4,'Left foot first: as you start down, push into your LEFT foot. Do not stay on your right foot.')}
+    ${li(5,'Keep turning: chest faces the target, right heel up. When your chest stops, your hands turn the clubface left.')}
+   </ul>
+   <div class="grid one">${btn('🔄 Pivot Drill','pivot','gold','Practice for check 4: weight left, keep turning')}</div>
+   <h2>2. Drill: half swing and hold</h2>
+   ${box(toe)}
+   <ul class="check">
+    ${li(1,'Swing back only until your hands reach hip height.')}
+    ${li(2,'Swing through and STOP when your hands reach hip height on the other side.')}
+    ${li(3,'Look at the club: the far tip of the clubhead should point straight up at the sky.')}
+    ${li(4,'Tip points at the ground: your hands rolled the clubface left. That roll is your hook.')}
+    ${li(5,'Do 10 at half speed. On the simulator, watch Club Face Ang. (where the face points) and Club Path (where the club swings). Get the two numbers closer together.')}
+   </ul>
+   <div class="warn"><b>Do not aim right to allow for the hook.</b> It makes the curve worse. Line up straight at the target.</div>`);
+}
 function swingGuide(){
   el(`<h1>🎯 Before I Swing</h1><p class="sub">Swing Guide and Instructor's Keys</p>
-   <div class="grid one">${btn('🔥 Pre-Round Warm-Up','warmup','go','5 minutes before the first tee')}${btn('⬇️ Hit Down','hitdown','gold','Irons and wedges: hit the ball first, then the grass')}</div>
+   <div class="grid one">${btn('🔥 Pre-Round Warm-Up','warmup','go','5 minutes before the first tee')}${btn('⬇️ Hit Down','hitdown','gold','Irons and wedges: hit the ball first, then the grass')}${btn('🔄 Pivot Drill','pivot','gold','Danny Maude: weight left, head still, hold the finish')}${btn('⬅️ Fix My Hook','hookfix','gold','Ball curves left: checks in order + drill')}</div>
      <details class="keysd"><summary>⭐ Instructor's Keys<small>Tap to open</small></summary>
   <div class="keys"><div class="kh">Every shot</div>
    <div class="k"><b>POSTURE</b><span>Stand tall. Bend forward from your hip joints, where your legs meet your body, not from your waist. Keep your back straight and push your rear end back a little. Knees slightly bent. Let your arms hang straight down. Your hands and wrists do nothing here. Eyes on the ball.</span></div>
@@ -1948,6 +2041,8 @@ render0=function(){
   if(cur.startsWith('tr-')){ bb.style.visibility='visible'; return trView(cur.slice(3)); }
   if(cur==='warmup'){ bb.style.visibility='visible'; return warmupView(); }
   if(cur==='hitdown'){ bb.style.visibility='visible'; return hitdownView(); }
+  if(cur==='pivot'){ bb.style.visibility='visible'; return pivotView(); }
+  if(cur==='hookfix'){ bb.style.visibility='visible'; return hookView(); }
   if(cur.startsWith('club-') && (CLUBS[cur.slice(5)]||SHOTS[cur.slice(5)])) setLast(cur.slice(5));
   return _r0p();
 };
@@ -1964,6 +2059,8 @@ screenName=function(v){
   if(v==='trouble'||v.startsWith('tr-')) return 'Trouble';
   if(v==='warmup') return 'Pre-Round Warm-Up';
   if(v==='hitdown') return 'Hit Down';
+  if(v==='pivot') return 'Pivot Drill';
+  if(v==='hookfix') return 'Fix My Hook';
   return _snp(v);
 };
 const _rp=render;
@@ -2307,6 +2404,7 @@ function cmFix(k,id,n){
    ${n===0?`<div class="cmF"><div class="cmH">Try this next</div>${cmRows(cmSplit(it.fix))}</div>`:''}
    ${n===0&&M?`<details class="keysd"><summary>🔍 What is happening<small>Tap to open</small></summary><p style="margin:8px 4px">${M.what}</p></details>`:''}
    ${(n===0&&/^(iron|wedge)$/.test(FXGROUP(k))&&/^(fat|thin)$/.test(id))?`<div class="tip"><b>Grass dug up BEHIND the ball?</b> Your weight stayed right.</div><div class="grid one">${btn('⬇️ Hit Down drills','hitdown','gold','Step drill · towel drill · eye spot')}</div>`:''}
+   ${(n===0&&id==='hook')?`<div class="grid one">${btn('⬅️ Fix My Hook','hookfix','gold','Checks in order + half swing drill')}</div>`:''}
    ${n===0?setupChecks(k,id):''}
    <div class="warn"><b>Change ONE thing at a time.</b> Fix only a miss that REPEATS.</div>
    <div class="grid one">${btn('📍 Next shot','land','go','Where is your ball?')}${btn('🚨 A different miss','bad-'+k,'red')}</div>`);
@@ -3365,6 +3463,7 @@ function fxView(k,id){
   el(`<div class="pick" style="background:var(--warn)"><div style="font-size:17px;font-weight:800">${CLUBS[k].name}</div><div style="font-size:20px;font-weight:900;margin-top:4px">${fxLabel(it)}</div></div>
    <div class="tip" style="font-size:20px"><b>Try this next:</b><span class="fxtip" style="display:block">${it.fix}</span></div>
    ${w?`<div class="grid one">${btn('🔍 Why is this happening?',w,'gold','Causes, checks and fixes')}</div>`:''}
+   ${id==='hook'?`<div class="grid one">${btn('⬅️ Fix My Hook','hookfix','gold','Checks in order + half swing drill')}</div>`:''}
    ${(/^(iron|wedge)$/.test(FXGROUP(k))&&/^(fat|thin)$/.test(id))?`<div class="tip"><b>Grass dug up BEHIND the ball?</b> Your weight stayed right.</div><div class="grid one">${btn('⬇️ Hit Down drills','hitdown','gold','Step drill · towel drill · eye spot')}</div>`:''}
    ${setupChecks(k,id)}
    <div class="warn"><b>Change ONE thing at a time.</b> Fix only a miss that REPEATS.</div>
@@ -3380,9 +3479,96 @@ function fxsView(k,i){
 function fxTable(k){
   return `<table>${NEWFIX[FXGROUP(k)].map(it=>`<tr onclick="go('fx-${k}-${it.id}')" style="cursor:pointer"><td>${it.side?(it.side==='R'?'➡️ Right: ':'⬅️ Left: '):''}${fxLabel(it)} <span style="display:block;font-size:15px;color:#0b3d91;font-weight:900;margin-top:4px">▸ Tap</span></td><td>${it.fix}</td></tr>`).join('')}</table>`;
 }
+
+function pivotView(){
+  const li=(n,t)=>`<li onclick="this.classList.toggle('done')"><b class="n">${n}</b><span>${t}</span></li>`;
+  const W=[['Drill (stage 1)',90],['Drill (stage 2)',70],['On the course',70]];
+  const pic=`<svg style="width:100%;max-width:440px;height:auto;display:block;margin:0 auto" viewBox="0 0 380 200" role="img" aria-label="Weight on the left foot">
+    <text x="10" y="18" font-size="17" font-weight="800" fill="#000">Weight on your LEFT foot (green):</text>
+    ${W.map((w,i)=>{const x=10+i*124,L=w[1],R=100-w[1];return `<text x="${x+52}" y="44" font-size="14" font-weight="800" text-anchor="middle" fill="#000">${w[0]}</text>
+      <rect x="${x+14}" y="${160-L}" width="36" height="${L}" fill="#0b5d1e"/><rect x="${x+54}" y="${160-R}" width="36" height="${R}" fill="#B4B2A9"/>
+      <text x="${x+32}" y="${155-L}" font-size="14" font-weight="900" text-anchor="middle" fill="#0b5d1e">${L}</text><text x="${x+72}" y="${155-R}" font-size="14" font-weight="900" text-anchor="middle" fill="#555">${R}</text>
+      <text x="${x+32}" y="180" font-size="13" font-weight="800" text-anchor="middle" fill="#0b5d1e">LEFT</text><text x="${x+72}" y="180" font-size="13" font-weight="800" text-anchor="middle" fill="#555">RIGHT</text>`;}).join('')}
+    <line x1="8" y1="160" x2="372" y2="160" stroke="#000" stroke-width="2"/></svg>`;
+  el(`<h1>🔄 Pivot Drill</h1><p class="sub">Danny Maude · irons and wedges · not the Driver</p>
+   <div class="tip" style="font-size:20px;text-align:center"><b>On the course, think:</b><br>“Weight left, head still, hold the finish.”</div>
+   <h2>1. Before every shot on the course</h2>
+   <ul class="check">
+    ${li(1,'Set about 70% of your weight on your LEFT foot. Do not go back to 50/50.')}
+    ${li(2,'Keep your head still, in the middle of your stance, tilted slightly down.')}
+    ${li(3,'Make ONE practice swing as the drill: stop at waist height, arms out in front, and hold it for 1 second.')}
+    ${li(4,'Step in and hit. Do not talk yourself through it. Hold your finish.')}
+   </ul>
+   <div style="border:3px solid var(--green);border-radius:14px;padding:8px;margin:10px 0;background:#fff">${pic}</div>
+   <h2>2. The drill swing (practice only)</h2>
+   <ul class="check">
+    ${li(1,'Push your hips toward the target until your belt buckle is over your left heel. That is about 90% of your weight on your left foot.')}
+    ${li(2,'Keep your head still in the middle. Do not let it slide with your hips.')}
+    ${li(3,'Set your hands slightly ahead of the ball, toward the target.')}
+    ${li(4,'Turn your chest and hips around your spine. Do not swing with your arms.')}
+    ${li(5,'As you hit, drop your right ear toward the ground, like pouring water out of it. Keep your eyes angled down.')}
+    ${li(6,'Tuck your hips under you as you come through, like tightening your belt.')}
+    ${li(7,'Stop at waist height, arms out in front, soft but nearly straight. Hold for 1 second.')}
+   </ul>
+   <div class="tip"><b>Why it works</b><br>When your body keeps turning, your arms stay nearly straight. When your body stops, your arms buckle.</div>
+   <h2>3. Practice plan</h2>
+   <ul class="check">
+    ${li(1,'Stage 1: about 90% of your weight on your left foot, easy speed.')}
+    ${li(2,'Stage 2: about 70% on your left foot.')}
+    ${li(3,'Add speed a little at a time, into the same waist-high finish.')}
+    ${li(4,'Target: the patch of grass the club takes starts about 4 inches PAST the ball.')}
+    ${li(5,'Expect a little less distance at first. No more fat shots is the win.')}
+   </ul>
+   <div class="warn"><b>Change ONE thing at a time.</b> This drill fixes hitting the ground first and arms bending at impact.</div>`);
+}
+function hookView(){
+  const li=(n,t)=>`<li onclick="this.classList.toggle('done')"><b class="n">${n}</b><span>${t}</span></li>`;
+  const box=x=>`<div style="border:3px solid var(--green);border-radius:14px;padding:8px;margin:10px 0;background:#fff">${x}</div>`;
+  const why=`<svg style="width:100%;max-width:440px;height:auto;display:block;margin:0 auto" viewBox="0 0 380 230" role="img" aria-label="Why the ball curves left">
+    <text x="10" y="20" font-size="17" font-weight="800" fill="#000">Looking down from above:</text>
+    <text x="190" y="46" font-size="15" font-weight="800" text-anchor="middle" fill="#444">▲ Target</text>
+    <line x1="190" y1="210" x2="190" y2="56" stroke="#B4B2A9" stroke-width="2" stroke-dasharray="6 5"/>
+    <path d="M190 200 Q205 120 120 64" fill="none" stroke="#9b1c1c" stroke-width="4"/>
+    <text x="12" y="120" font-size="15" font-weight="900" fill="#9b1c1c">Ball curves LEFT</text>
+    <line x1="190" y1="200" x2="245" y2="120" stroke="#0b3d91" stroke-width="4" marker-end="url(#ah)"/>
+    <text x="252" y="128" font-size="15" font-weight="900" fill="#0b3d91">Club swings</text><text x="252" y="146" font-size="15" font-weight="900" fill="#0b3d91">RIGHT</text>
+    <line x1="160" y1="186" x2="214" y2="214" stroke="#000" stroke-width="7"/>
+    <text x="222" y="214" font-size="15" font-weight="900" fill="#000">Clubface points LEFT</text>
+    <defs><marker id="ah" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0b3d91"/></marker></defs></svg>`;
+  const toe=`<svg style="width:100%;max-width:440px;height:auto;display:block;margin:0 auto" viewBox="0 0 380 170" role="img" aria-label="Half swing and hold check">
+    <text x="10" y="20" font-size="17" font-weight="800" fill="#000">Hands at hip height after the hit:</text>
+    <g><line x1="95" y1="140" x2="95" y2="60" stroke="#555" stroke-width="4"/><rect x="80" y="40" width="30" height="24" rx="5" fill="#0b5d1e"/>
+    <text x="95" y="162" font-size="15" font-weight="900" text-anchor="middle" fill="#0b5d1e">✓ Tip points UP</text></g>
+    <g><line x1="285" y1="140" x2="285" y2="60" stroke="#555" stroke-width="4"/><rect x="265" y="62" width="24" height="30" rx="5" fill="#9b1c1c" transform="rotate(70 285 75)"/>
+    <text x="285" y="162" font-size="15" font-weight="900" text-anchor="middle" fill="#9b1c1c">✗ Tip points DOWN</text>
+    <text x="285" y="40" font-size="13" font-weight="800" text-anchor="middle" fill="#9b1c1c">Hands rolled it left</text></g></svg>`;
+  el(`<h1>⬅️ Fix My Hook</h1><p class="sub">Ball curves LEFT · Driver, woods, hybrid and irons</p>
+   <div class="tip" style="font-size:19px"><b>What causes it:</b> the club swings out to the RIGHT while the clubface points LEFT. That spins the ball left.</div>
+   ${box(why)}
+   <div class="tip"><b>Simulator, Dec 17 (7 Iron):</b> the club swung 4.5° right, and the clubface pointed 4.9° left.</div>
+   <h2>1. Check in this order, ONE at a time</h2>
+   <ul class="check">
+    ${li(1,'Stance (Instructor): lay a club across the tips of your shoes. It must point at the target, not to the right. Slide your right foot straight out, not back.')}
+    ${li(2,'Grip (Instructor): light, 4 out of 10. 2 knuckles showing on your left hand.')}
+    ${li(3,'Start the club straight back (Instructor): for the first foot, slide the clubhead low along the ground, straight away from the ball. Do not let it swing around behind you.')}
+    ${li(4,'Left foot first: as you start down, push into your LEFT foot. Do not stay on your right foot.')}
+    ${li(5,'Keep turning: chest faces the target, right heel up. When your chest stops, your hands turn the clubface left.')}
+   </ul>
+   <div class="grid one">${btn('🔄 Pivot Drill','pivot','gold','Practice for check 4: weight left, keep turning')}</div>
+   <h2>2. Drill: half swing and hold</h2>
+   ${box(toe)}
+   <ul class="check">
+    ${li(1,'Swing back only until your hands reach hip height.')}
+    ${li(2,'Swing through and STOP when your hands reach hip height on the other side.')}
+    ${li(3,'Look at the club: the far tip of the clubhead should point straight up at the sky.')}
+    ${li(4,'Tip points at the ground: your hands rolled the clubface left. That roll is your hook.')}
+    ${li(5,'Do 10 at half speed. On the simulator, watch Club Face Ang. (where the face points) and Club Path (where the club swings). Get the two numbers closer together.')}
+   </ul>
+   <div class="warn"><b>Do not aim right to allow for the hook.</b> It makes the curve worse. Line up straight at the target.</div>`);
+}
 function swingGuide(){
   el(`<h1>🎯 Before I Swing</h1><p class="sub">Swing Guide and Instructor's Keys</p>
-   <div class="grid one">${btn('🔥 Pre-Round Warm-Up','warmup','go','5 minutes before the first tee')}${btn('⬇️ Hit Down','hitdown','gold','Irons and wedges: hit the ball first, then the grass')}</div>
+   <div class="grid one">${btn('🔥 Pre-Round Warm-Up','warmup','go','5 minutes before the first tee')}${btn('⬇️ Hit Down','hitdown','gold','Irons and wedges: hit the ball first, then the grass')}${btn('🔄 Pivot Drill','pivot','gold','Danny Maude: weight left, head still, hold the finish')}${btn('⬅️ Fix My Hook','hookfix','gold','Ball curves left: checks in order + drill')}</div>
      <details class="keysd"><summary>⭐ Instructor's Keys<small>Tap to open</small></summary>
   <div class="keys"><div class="kh">Every shot</div>
    <div class="k"><b>POSTURE</b><span>Stand tall. Bend forward from your hip joints, where your legs meet your body, not from your waist. Keep your back straight and push your rear end back a little. Knees slightly bent. Let your arms hang straight down. Your hands and wrists do nothing here. Eyes on the ball.</span></div>
@@ -3472,6 +3658,8 @@ render0=function(){
   if(cur.startsWith('tr-')){ bb.style.visibility='visible'; return trView(cur.slice(3)); }
   if(cur==='warmup'){ bb.style.visibility='visible'; return warmupView(); }
   if(cur==='hitdown'){ bb.style.visibility='visible'; return hitdownView(); }
+  if(cur==='pivot'){ bb.style.visibility='visible'; return pivotView(); }
+  if(cur==='hookfix'){ bb.style.visibility='visible'; return hookView(); }
   if(cur.startsWith('club-') && (CLUBS[cur.slice(5)]||SHOTS[cur.slice(5)])) setLast(cur.slice(5));
   return _r0p();
 };
@@ -3488,6 +3676,8 @@ screenName=function(v){
   if(v==='trouble'||v.startsWith('tr-')) return 'Trouble';
   if(v==='warmup') return 'Pre-Round Warm-Up';
   if(v==='hitdown') return 'Hit Down';
+  if(v==='pivot') return 'Pivot Drill';
+  if(v==='hookfix') return 'Fix My Hook';
   return _snp(v);
 };
 const _rp=render;
@@ -3831,6 +4021,7 @@ function cmFix(k,id,n){
    ${n===0?`<div class="cmF"><div class="cmH">Try this next</div>${cmRows(cmSplit(it.fix))}</div>`:''}
    ${n===0&&M?`<details class="keysd"><summary>🔍 What is happening<small>Tap to open</small></summary><p style="margin:8px 4px">${M.what}</p></details>`:''}
    ${(n===0&&/^(iron|wedge)$/.test(FXGROUP(k))&&/^(fat|thin)$/.test(id))?`<div class="tip"><b>Grass dug up BEHIND the ball?</b> Your weight stayed right.</div><div class="grid one">${btn('⬇️ Hit Down drills','hitdown','gold','Step drill · towel drill · eye spot')}</div>`:''}
+   ${(n===0&&id==='hook')?`<div class="grid one">${btn('⬅️ Fix My Hook','hookfix','gold','Checks in order + half swing drill')}</div>`:''}
    ${n===0?setupChecks(k,id):''}
    <div class="warn"><b>Change ONE thing at a time.</b> Fix only a miss that REPEATS.</div>
    <div class="grid one">${btn('📍 Next shot','land','go','Where is your ball?')}${btn('🚨 A different miss','bad-'+k,'red')}</div>`);
